@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear Cuenta - TechStore</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #198754 0%, #0a3622 100%); /* Degradado verde */
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    .register-container {
+      width: 100%;
+      max-width: 420px; /* Un poquito más ancho por el campo nombre */
+      margin: auto;
+      padding: 15px;
+    }
+
+    .card {
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+
+    .card-body {
+      padding: 2.5rem !important;
+    }
+
+    .register-icon {
+      background: #f0fff4;
+      width: 70px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin: 0 auto 1.5rem;
+      color: #198754;
+      box-shadow: 0 4px 10px rgba(25, 135, 84, 0.1);
+    }
+
+    .form-label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #444;
+      margin-bottom: 0.5rem;
+    }
+
+    .input-group-text {
+      background-color: #f8f9fa;
+      border-right: none;
+      color: #6c757d;
+    }
+
+    .form-control {
+      border-left: none;
+      padding: 11px;
+      font-size: 0.95rem;
+      background-color: #f8f9fa;
+    }
+
+    .form-control:focus {
+      background-color: #fff;
+      box-shadow: none;
+      border-color: #dee2e6;
+    }
+
+    .input-group:focus-within {
+      box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.1);
+      border-radius: 8px;
+    }
+
+    .btn-success {
+      padding: 12px;
+      font-weight: 600;
+      border-radius: 10px;
+      background: #198754;
+      border: none;
+      transition: all 0.3s ease;
+      margin-top: 1rem;
+    }
+
+    .btn-success:hover {
+      background: #157347;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3);
+    }
+
+    .login-link {
+      color: #198754;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .login-link:hover {
+      text-decoration: underline;
+    }
+
+    .back-link {
+      color: rgba(255, 255, 255, 0.8);
+      transition: color 0.2s;
+    }
+
+    .back-link:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<div class="register-container">
+  <div class="card shadow-lg">
+    <div class="card-body">
+      <div class="text-center">
+        <div class="register-icon">
+          <i class="bi bi-person-plus-fill fs-1"></i>
+        </div>
+        <h3 class="fw-bold text-dark">Únete a TechStore</h3>
+        <p class="text-muted small mb-4">Crea tu cuenta en pocos segundos</p>
+      </div>
+
+      <form id="formRegistro">
+        <div class="mb-3">
+          <label class="form-label">NOMBRE COMPLETO</label>
+          <div class="input-group border rounded-3 overflow-hidden">
+            <span class="input-group-text border-0"><i class="bi bi-person"></i></span>
+            <input type="text" id="nombre" class="form-control border-0" placeholder="Juan Pérez" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">EMAIL</label>
+          <div class="input-group border rounded-3 overflow-hidden">
+            <span class="input-group-text border-0"><i class="bi bi-envelope"></i></span>
+            <input type="email" id="email" class="form-control border-0" placeholder="nombre@ejemplo.com" required>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">CONTRASEÑA</label>
+          <div class="input-group border rounded-3 overflow-hidden">
+            <span class="input-group-text border-0"><i class="bi bi-shield-lock"></i></span>
+            <input type="password" id="password" class="form-control border-0" placeholder="Mínimo 6 caracteres" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">
+          Crear Cuenta
+        </button>
+
+        <div class="text-center mt-4">
+          <p class="small text-muted mb-0">
+            ¿Ya tienes cuenta? <a href="login.html" class="login-link">Inicia sesión</a>
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="index.html" class="back-link text-decoration-none small">
+      <i class="bi bi-arrow-left-short"></i> Volver a la tienda
+    </a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/registro.js"></script>
+</body>
+</html>
