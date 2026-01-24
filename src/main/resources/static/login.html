@@ -17,7 +17,7 @@
 
     .login-container {
       width: 100%;
-      max-width: 400px; /* Aquí controlamos que no se estire */
+      max-width: 400px;
       margin: auto;
       padding: 15px;
     }
@@ -165,6 +165,56 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="js/login.js"></script>
+<script>
+  document.getElementById('formLogin').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    try {
+      const response = await fetch('http://localhost:8080/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // --- LA CORRECCIÓN ESTÁ AQUÍ ---
+        // Guardamos datos individuales
+        localStorage.setItem('token', data.access_token);
+        localStorage.setItem('nombre', data.nombre);
+        localStorage.setItem('rol', data.rol);
+        localStorage.setItem('email', data.email);
+
+        // Guardamos el objeto completo que espera admin-pedidos.js
+        localStorage.setItem('usuarioSesion', JSON.stringify(data));
+
+        Swal.fire({
+          icon: 'success',
+          title: '¡Éxito!',
+          text: 'Bienvenido ' + data.nombre,
+          showConfirmButton: false,
+          timer: 1500
+        }).then(() => {
+          // Si el correo es el tuyo y el rol es ADMIN, ahora sí te dejará entrar
+          if (data.rol === 'ROLE_ADMIN') {
+            window.location.href = 'admin-pedidos.html';
+          } else {
+            window.location.href = 'index.html';
+          }
+        });
+      } else {
+        let mensaje = data.message || "Credenciales incorrectas";
+        if(response.status === 403) mensaje = "Por favor, activa tu cuenta desde el correo.";
+        Swal.fire("Atención", mensaje, "warning");
+      }
+    } catch (error) {
+      Swal.fire("Error", "No pudimos conectar con el servidor", "error");
+    }
+  });
+</script>
 </body>
 </html>

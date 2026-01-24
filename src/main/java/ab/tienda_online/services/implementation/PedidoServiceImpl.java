@@ -6,6 +6,7 @@ import ab.tienda_online.repository.ProductRepository;
 import ab.tienda_online.repository.UsuarioRepository;
 import ab.tienda_online.services.interfaces.PedidoService;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -17,6 +18,9 @@ public class PedidoServiceImpl implements PedidoService {
     private final PedidoRepository pedidoRepository;
     private final ProductRepository productRepository;
     private final UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private EmailService emailService; // Inyectamos el servicio de correo
 
     public PedidoServiceImpl(PedidoRepository pedidoRepository, ProductRepository productRepository, UsuarioRepository usuarioRepository){
         this.pedidoRepository = pedidoRepository;
@@ -44,27 +48,35 @@ public class PedidoServiceImpl implements PedidoService {
             Producto producto = productRepository.findById(detalle.getProducto().getId())
                     .orElseThrow(() -> new RuntimeException("Producto no encontrado"));
 
-            // Validar Stock
             if (producto.getStock() < detalle.getCantidad()) {
                 throw new RuntimeException("Stock insuficiente para: " + producto.getNombre());
             }
 
-            // Restar Stock
             producto.setStock(producto.getStock() - detalle.getCantidad());
             productRepository.save(producto);
 
-            // Configurar detalle
             detalle.setPedido(pedido);
             detalle.setPrecioUnitario(producto.getPrecio());
             detalle.setProducto(producto);
 
-            // Calcular subtotal
             BigDecimal subtotal = producto.getPrecio().multiply(new BigDecimal(detalle.getCantidad()));
             total = total.add(subtotal);
         }
 
         pedido.setTotal(total);
-        return pedidoRepository.save(pedido);
+
+        // 4. Guardar pedido en DB
+        Pedido pedidoGuardado = pedidoRepository.save(pedido);
+
+        // 5. ENVIAR EMAIL DE CONFIRMACIÓN
+        try {
+            emailService.enviarInformeCompra(pedidoGuardado);
+        } catch (Exception e) {
+            System.err.println("Error al enviar correo de compra: " + e.getMessage());
+            // No lanzamos excepción para no cancelar la transacción si el email falla
+        }
+
+        return pedidoGuardado;
     }
 
     @Override
@@ -88,7 +100,6 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Pedido no encontrado"));
 
-        // Si se cancela, devolvemos el stock
         if ("CANCELADO".equalsIgnoreCase(nuevoEstado) && !"CANCELADO".equals(pedido.getEstado())) {
             reponerStock(pedido);
         }
@@ -120,9 +131,6 @@ public class PedidoServiceImpl implements PedidoService {
     public void eliminarPedido(Long id) {
         Pedido pedido = pedidoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("El pedido no existe"));
-
-        // Al eliminar el pedido, JPA se encargará de eliminar sus detalles
-        // si tienes configurado el CascadeType.ALL o REMOVE en la entidad Pedido.
         pedidoRepository.delete(pedido);
     }
 }

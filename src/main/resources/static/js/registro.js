@@ -5,62 +5,53 @@ document.getElementById("formRegistro").addEventListener("submit", async (e) => 
     const email = document.getElementById("email").value;
     const password = document.getElementById("password").value;
 
+    if (password.length < 6) {
+        Swal.fire({ icon: 'warning', title: 'Contraseña corta', text: 'Mínimo 6 caracteres.' });
+        return;
+    }
+
+    // Simplificamos el objeto.
+    // Es mejor que el Backend asigne el ROLE_USER automáticamente en el Service.
     const nuevoUsuario = {
         nombre: nombre,
         email: email,
         password: password
     };
 
-    // Mostrar un indicador de carga
     Swal.fire({
         title: 'Creando cuenta...',
-        text: 'Por favor, espera un momento',
         allowOutsideClick: false,
-        didOpen: () => {
-            Swal.showLoading();
-        }
+        didOpen: () => { Swal.showLoading(); }
     });
 
     try {
-        // CORRECCIÓN: Usando la URL de tu API en Java
         const resp = await fetch("http://localhost:8080/api/usuarios/register", {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(nuevoUsuario)
         });
 
+        // Leemos la respuesta una sola vez para evitar el error de "body already read"
+        const data = await resp.json();
+
         if (resp.ok) {
-            // Notificación profesional de Éxito
             Swal.fire({
                 icon: 'success',
                 title: '¡Registro Exitoso!',
-                text: 'Tu cuenta ha sido creada. Ahora puedes iniciar sesión.',
-                confirmButtonColor: '#198754', // Verde a juego con el diseño
-                confirmButtonText: 'Ir al Login'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = "login.html";
-                }
+                text: 'Cuenta creada correctamente.',
+                confirmButtonColor: '#198754'
+            }).then(() => {
+                window.location.href = "login.html";
             });
         } else {
-            // Capturamos el mensaje de error del Backend (ej: "El email ya existe")
-            const errorMsg = await resp.text();
             Swal.fire({
                 icon: 'error',
                 title: 'No se pudo registrar',
-                text: errorMsg || 'Hubo un problema con los datos ingresados.',
-                confirmButtonColor: '#d33'
+                text: data.message || 'El email ya podría estar en uso.'
             });
         }
     } catch (error) {
-        console.error("Error en el registro:", error);
-        Swal.fire({
-            icon: 'error',
-            title: 'Error de servidor',
-            text: 'No se pudo conectar con el servidor. Verifica que el Backend en IntelliJ esté corriendo.',
-            confirmButtonColor: '#d33'
-        });
+        console.error("Error:", error);
+        Swal.fire({ icon: 'error', title: 'Error', text: 'No hay conexión con el servidor.' });
     }
 });

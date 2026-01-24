@@ -3,244 +3,302 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TechStore - Tu Tecnología al mejor precio</title>
+    <title>TechStore - Innovación a tu alcance</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --primary-blue: #3483fa;
-            --bg-light: #f5f5f5;
-            --dark-footer: #1a1a1a;
+            --primary-color: #0d6efd;
+            --accent-color: #f8f9fa;
+            --dark-bg: #121212;
         }
 
-        body { background-color: var(--bg-light); font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
 
-        .navbar { background-color: #fff !important; padding: 0.8rem 0; }
-        .navbar-brand { color: #333 !important; font-weight: 800; font-size: 1.5rem; letter-spacing: -1px; }
-        .nav-link { color: #444 !important; font-weight: 500; margin: 0 10px; }
-        .nav-link.active { border-bottom: 3px solid var(--primary-blue); color: var(--primary-blue) !important; }
+        /* NAVBAR: Estilo moderno con desenfoque de fondo */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+        }
+        .navbar-brand { font-weight: 800; color: var(--primary-color) !important; }
 
-        .input-group .form-control { border-radius: 20px 0 0 20px; border: 1px solid #ddd; padding-left: 1.2rem; }
-        .input-group .btn-primary { border-radius: 0 20px 20px 0; padding: 0 20px; background-color: var(--primary-blue); border: none; }
-
-        .hero-section {
-            background: linear-gradient(135deg, #0d6efd 0%, #002d72 100%);
-            padding: 4rem 0;
-            margin-bottom: 2rem;
+        /* HERO: Banner principal con degradado */
+        .hero-premium {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+            url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             color: white;
-            border-radius: 0 0 50px 50px;
+            border-radius: 0 0 30px 30px;
         }
 
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        /* TARJETAS DE PRODUCTO */
         .product-card {
-            transition: all 0.3s cubic-bezier(.25,.8,.25,1);
             border: none;
-            border-radius: 12px;
-            overflow: hidden;
-            background: #fff;
-            height: 100%;
+            border-radius: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
         }
         .product-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 14px 28px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.08);
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
         }
 
-        .card-img-top {
-            height: 220px;
+        /* ESTILOS CARRUSEL DETALLE */
+        .carousel-detalle-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .img-carrusel-detalle {
+            width: 100%;
+            height: 450px;
             object-fit: contain;
             padding: 20px;
-            background-color: #fff;
-            transition: transform 0.3s;
-        }
-        .product-card:hover .card-img-top { transform: scale(1.05); }
-
-        .cart-badge {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background-color: #e61d2b !important;
-            border: 2px solid #fff;
         }
 
-        /* ESTILOS DEL FOOTER */
-        .main-footer {
-            background-color: var(--dark-footer);
-            color: #adb5bd;
-            padding: 60px 0 30px;
-            margin-top: 50px;
+        #carouselProducto .carousel-control-prev-icon,
+        #carouselProducto .carousel-control-next-icon {
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 50%;
+            padding: 20px;
         }
-        .footer-title {
-            color: #fff;
-            font-weight: 700;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            letter-spacing: 1px;
+        /* Evita que el título ocupe más de una línea en el carrusel */
+        .text-truncate-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
-        .footer-links { list-style: none; padding: 0; }
-        .footer-links li { margin-bottom: 10px; }
-        .footer-links a {
-            color: #adb5bd;
-            text-decoration: none;
-            transition: 0.3s;
-        }
-        .footer-links a:hover { color: var(--primary-blue); padding-left: 5px; }
 
-        .social-icons a {
-            font-size: 1.5rem;
-            color: #fff;
-            margin-right: 15px;
-            transition: 0.3s;
+        /* Fijamos la altura del carrusel para que sea estable */
+        #carouselDestacados {
+            min-height: 450px;
+            max-height: 500px;
         }
-        .social-icons a:hover { color: var(--primary-blue); transform: translateY(-3px); display: inline-block; }
 
-        .payment-methods img {
-            height: 30px;
-            filter: grayscale(100%);
-            margin-right: 10px;
-            transition: 0.3s;
-            opacity: 0.6;
-        }
-        .payment-methods img:hover { filter: grayscale(0%); opacity: 1; }
+        .offcanvas-cart { width: 400px !important; }
 
-        .copy-text {
-            border-top: 1px solid #333;
-            margin-top: 40px;
-            padding-top: 20px;
-            font-size: 0.85rem;
+        #carouselInner a:hover {
+            text-decoration: underline !important;
         }
+        .admin-float-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            border-radius: 50px;
+            padding: 12px 24px;
+        }
+
+        .modal-xl { max-width: 1140px; }
     </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg sticky-top shadow-sm">
+<nav class="navbar navbar-expand-lg sticky-top shadow-sm py-3">
     <div class="container">
-        <a class="navbar-brand" href="index.html">
-            <i class="bi bi-lightning-charge-fill text-primary"></i> TechStore
+        <a class="navbar-brand fs-3" href="index.html">
+            <i class="bi bi-cpu-fill"></i> TechStore
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link active" href="index.html">Tienda</a></li>
-                <li class="nav-item"><a class="nav-link" href="pedidos.html">Mis Pedidos</a></li>
-            </ul>
-            <div class="d-flex align-items-center gap-3">
-                <div class="d-flex align-items-center">
-                    <span id="nombreUsuarioSesion" class="me-2 text-primary fw-bold small"></span>
-                    <div id="contenedorLogin" class="d-flex align-items-center"></div>
-                    <button id="btnCerrarSesion" class="btn btn-sm btn-link text-danger d-none p-0" onclick="cerrarSesion()" title="Cerrar Sesión">
-                        <i class="bi bi-box-arrow-right fs-5"></i>
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item"><a class="nav-link" href="#shop">Explorar</a></li>
+                <li class="nav-item mx-2" id="seccionUsuarioNav"></li>
+                <li class="nav-item ms-lg-3">
+                    <button class="btn btn-dark rounded-pill position-relative px-4" data-bs-toggle="offcanvas" data-bs-target="#cartSidebar">
+                        <i class="bi bi-bag-check me-2"></i>
+                        <span id="contadorCarrito" class="badge bg-primary rounded-circle">0</span>
                     </button>
-                </div>
-                <div class="input-group d-none d-md-flex" style="width: 300px;">
-                    <input type="text" id="inputBuscar" class="form-control bg-light" placeholder="Buscar tecnología...">
-                    <button class="btn btn-primary" onclick="buscarProductos()"><i class="bi bi-search"></i></button>
-                </div>
-                <button class="btn btn-light position-relative rounded-circle p-2" data-bs-toggle="modal" data-bs-target="#carritoModal" style="width: 45px; height: 45px;">
-                    <i class="bi bi-cart3 fs-5"></i>
-                    <span id="contadorCarrito" class="badge bg-danger cart-badge">0</span>
-                </button>
-            </div>
+                </li>
+            </ul>
         </div>
     </div>
 </nav>
 
-<div class="hero-section text-center">
+<section class="hero-premium text-center">
     <div class="container">
-        <h1 class="display-4 fw-bold">Alexander's Shop</h1>
-        <p class="lead opacity-75">Encuentra los gadgets más innovadores al mejor precio del mercado.</p>
+        <h1 class="display-3 fw-bold mb-3">Eleva tu Experiencia</h1>
+        <p class="fs-4 opacity-90 mb-4">La mejor tecnología curada por expertos.</p>
+        <a href="#shop" class="btn btn-primary btn-lg px-5 rounded-pill fw-bold shadow">Comenzar a Comprar</a>
+    </div>
+</section>
+
+<div id="seccionDestacados" class="container mt-5 d-none">
+    <div class="d-flex align-items-center mb-4">
+        <hr class="flex-grow-1">
+        <h4 class="mx-3 fw-bold text-muted text-uppercase small">Lo más destacado</h4>
+        <hr class="flex-grow-1">
+    </div>
+    <div id="carouselDestacados" class="carousel slide carousel-dark shadow-lg rounded-4 overflow-hidden mb-5" data-bs-ride="carousel">
+        <div class="carousel-inner" id="carouselInner"></div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselDestacados" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselDestacados" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</div>
+
+<div class="container mb-5 mt-4">
+    <div class="row text-center bg-white rounded-4 shadow-sm py-4 mx-1 border">
+        <div class="col-md-4 border-end">
+            <i class="bi bi-truck feature-icon"></i>
+            <h6 class="fw-bold">Envío Express</h6>
+            <p class="small text-muted mb-0">Recibe en menos de 24 horas.</p>
+        </div>
+        <div class="col-md-4 border-end">
+            <i class="bi bi-shield-check feature-icon"></i>
+            <h6 class="fw-bold">Garantía Total</h6>
+            <p class="small text-muted mb-0">12 meses de cobertura oficial.</p>
+        </div>
+        <div class="col-md-4">
+            <i class="bi bi-credit-card feature-icon"></i>
+            <h6 class="fw-bold">Pago Seguro</h6>
+            <p class="small text-muted mb-0">Cifrado de nivel bancario.</p>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5" id="shop">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-4 border-bottom pb-4">
+        <div id="contenedorCategorias" class="btn-group rounded-pill overflow-hidden shadow-sm"></div>
+        <div class="input-group" style="max-width: 400px;">
+            <span class="input-group-text bg-white border-end-0 rounded-start-pill ps-4"><i class="bi bi-search"></i></span>
+            <input type="text" id="inputBuscar" class="form-control border-start-0 rounded-end-pill py-2" placeholder="Busca en el catálogo...">
+        </div>
     </div>
 </div>
 
 <div class="container mb-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0">Productos Destacados</h4>
-        <hr class="flex-grow-1 mx-4 d-none d-md-block opacity-25">
-    </div>
     <div class="row g-4" id="contenedorProductos"></div>
 </div>
 
-<footer class="main-footer">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-4 mb-4">
-                <h5 class="footer-title">🚀 TechStore - Alexander's Shop</h5>
-                <p>Somos líderes en la distribución de tecnología de última generación. Nuestro compromiso es acercarte la innovación con la mejor garantía y atención personalizada del país.</p>
-                <div class="social-icons mt-3">
-                    <a href="#"><i class="bi bi-facebook"></i></a>
-                    <a href="#"><i class="bi bi-instagram"></i></a>
-                    <a href="#"><i class="bi bi-twitter-x"></i></a>
-                    <a href="#"><i class="bi bi-whatsapp"></i></a>
-                </div>
-            </div>
+<div id="itemAdminPanel" class="d-none">
+    <a href="admin-pedidos.html" class="btn btn-warning admin-float-btn shadow-lg fw-bold">
+        <i class="bi bi-key-fill me-2"></i> PANEL ADMINISTRADOR
+    </a>
+</div>
 
-            <div class="col-lg-2 col-md-4 mb-4">
-                <h5 class="footer-title">Navegación</h5>
-                <ul class="footer-links">
-                    <li><a href="index.html">Tienda Online</a></li>
-                    <li><a href="pedidos.html">Mis Pedidos</a></li>
-                    <li><a href="#">Promociones</a></li>
-                    <li><a href="#">Servicio Técnico</a></li>
-                </ul>
-            </div>
-
-            <div class="col-lg-3 col-md-4 mb-4">
-                <h5 class="footer-title">Soporte</h5>
-                <ul class="footer-links">
-                    <li><a href="#">Preguntas Frecuentes</a></li>
-                    <li><a href="#">Políticas de Devolución</a></li>
-                    <li><a href="#">Términos y Condiciones</a></li>
-                    <li><a href="#">Privacidad</a></li>
-                </ul>
-            </div>
-
-            <div class="col-lg-3 col-md-4 mb-4">
-                <h5 class="footer-title">Contacto Directo</h5>
-                <ul class="footer-links">
-                    <li><i class="bi bi-geo-alt text-primary me-2"></i> Av. Tecnológica 1234, Silicon City</li>
-                    <li><i class="bi bi-envelope text-primary me-2"></i> soporte@alexandershop.com</li>
-                    <li><i class="bi bi-telephone text-primary me-2"></i> +54 9 11 1234-5678</li>
-                </ul>
-                <div class="payment-methods mt-3">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal">
-                </div>
-            </div>
+<footer class="bg-dark text-white pt-5 pb-3 mt-5">
+    <div class="container text-center">
+        <h4 class="fw-bold mb-4">TechStore</h4>
+        <div class="d-flex justify-content-center gap-4 mb-4 fs-4">
+            <i class="bi bi-instagram"></i>
+            <i class="bi bi-twitter-x"></i>
+            <i class="bi bi-facebook"></i>
         </div>
-
-        <div class="row copy-text text-center">
-            <div class="col-12">
-                <p>&copy; 2025 Alexander's Shop. Desarrollado con ❤️ en Java & Spring Boot.</p>
-            </div>
-        </div>
+        <hr class="opacity-25">
+        <p class="small opacity-50">&copy; 2026 TechStore | Powered by Alexander & Spring Boot 3</p>
     </div>
 </footer>
 
-<div class="modal fade" id="carritoModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content shadow-lg">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="carritoModalLabel">
-                    <i class="bi bi-cart-fill text-primary me-2"></i>Tu Carrito
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<div class="offcanvas offcanvas-end offcanvas-cart" tabindex="-1" id="cartSidebar">
+    <div class="offcanvas-header bg-dark text-white">
+        <h5 class="offcanvas-title fw-bold"><i class="bi bi-bag-check me-2"></i>Tu Pedido</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <ul id="listaCarrito" class="list-group list-group-flush mb-4"></ul>
+        <div class="card bg-light border-0 p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted fw-bold">Subtotal:</span>
+                <h4 class="mb-0 text-primary fw-bold">$<span id="totalCarrito">0.00</span></h4>
             </div>
-            <div class="modal-body px-4">
-                <ul id="listaCarrito" class="list-group mb-4"></ul>
-                <div class="d-flex justify-content-between align-items-center px-2 py-3 bg-light rounded-3">
-                    <h5 class="mb-0 fw-bold">Total a pagar:</h5>
-                    <h4 class="text-success fw-bold mb-0">$<span id="totalCarrito">0.00</span></h4>
+        </div>
+        <button class="btn btn-primary w-100 py-3 rounded-pill fw-bold fs-5 shadow" onclick="finalizarCompra()">
+            Finalizar Compra <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+        <button class="btn btn-link w-100 text-danger mt-2 text-decoration-none" onclick="vaciarCarrito()">
+            <i class="bi bi-trash3 me-1"></i> Vaciar Carrito
+        </button>
+    </div>
+</div>
+
+<div class="modal fade" id="modalDetalleProducto" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal"></button>
+
+            <div class="modal-body p-0">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-lg-7 bg-white p-0 d-flex align-items-center justify-content-center border-end" style="min-height: 500px;">
+                            <div id="carouselProducto" class="carousel slide carousel-dark w-100" data-bs-ride="carousel">
+                                <div class="carousel-inner" id="carouselInnerImagenes">
+                                </div>
+                                <button class="carousel-control-prev" type="button" data-bs-target="#carouselProducto" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon"></span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#carouselProducto" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5 p-4 p-md-5 bg-light">
+                            <nav aria-label="breadcrumb" class="mb-2">
+                                <ol class="breadcrumb small">
+                                    <li class="breadcrumb-item text-primary" id="detalleCategoria"></li>
+                                </ol>
+                            </nav>
+
+                            <h2 id="detalleNombre" class="fw-bold mb-3"></h2>
+
+                            <div class="d-flex align-items-center mb-4">
+                                <h1 id="detallePrecio" class="text-dark fw-bold mb-0"></h1>
+                            </div>
+
+                            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white text-center">
+                                <p id="detalleStock" class="small text-muted mb-3"></p>
+
+                                <div class="d-flex justify-content-center mb-4">
+                                    <div class="input-group" style="width: 140px;">
+                                        <button class="btn btn-outline-secondary rounded-start-pill" type="button" onclick="cambiarCantidadModal(-1)">-</button>
+                                        <input type="number" id="detalleCantidad" class="form-control text-center border-secondary-subtle" value="1" readonly>
+                                        <button class="btn btn-outline-secondary rounded-end-pill" type="button" onclick="cambiarCantidadModal(1)">+</button>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button id="btnAgregarDesdeDetalle" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm">
+                                        Agregar al carrito
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row border-top bg-white">
+                        <div class="col-12 p-5">
+                            <h4 class="fw-bold mb-3">Descripción</h4>
+                            <p id="detalleDescripcion" class="text-muted fs-5 mb-5" style="white-space: pre-line;"></p>
+                            <hr class="my-5">
+                            <h4 class="fw-bold mb-4">Productos Similares</h4>
+                            <div class="row g-4" id="contenedorSimilares"></div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="modal-footer flex-column">
-                <button class="btn btn-success w-100 py-3 fw-bold mb-2 shadow-sm" onclick="finalizarCompra()">
-                    CONFIRMAR COMPRA
-                </button>
-                <button class="btn btn-link text-muted btn-sm w-100 text-decoration-none" onclick="vaciarCarrito()">
-                    Vaciar Carrito
-                </button>
             </div>
         </div>
     </div>
@@ -249,6 +307,5 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="js/tienda.js"></script>
-
 </body>
 </html>

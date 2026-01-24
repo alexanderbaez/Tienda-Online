@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
     .navbar-admin { border-bottom: 3px solid #0d6efd; }
@@ -16,8 +17,21 @@
     .table-dark { --bs-table-bg: #1a1d20; }
     #filtroRangoFecha { cursor: pointer; background-color: #2b3035 !important; color: white !important; }
     .modal-xl { max-width: 90%; }
-    /* Estilo oscuro para SweetAlert */
     .swal2-popup { background: #212529 !important; color: white !important; }
+
+    /* Estilos para métricas */
+    .card-metric { border: none; border-radius: 12px; transition: transform 0.2s; }
+    .card-metric:hover { transform: translateY(-5px); }
+    .chart-container { position: relative; height: 250px; width: 100%; }
+
+    /* NUEVOS ESTILOS PARA LA GALERÍA EN EL MODAL */
+    .contenedor-galeria {
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      padding: 15px;
+      border: 1px dashed #444;
+    }
+    .input-imagen-galeria { margin-bottom: 10px; }
   </style>
 </head>
 <body class="bg-dark text-white">
@@ -41,22 +55,63 @@
 
   <div id="seccion-pedidos" class="seccion activa">
     <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2>Gestión de Pedidos</h2>
-      <div class="d-flex gap-3 text-dark">
-        <div class="card bg-info p-2 px-4 shadow-sm">
-          <small class="fw-bold">Ventas Totales</small>
-          <h4 id="totalVentasGlobal" class="mb-0 fw-bold">$0.00</h4>
+      <h2>Dashboard de Ventas</h2>
+      <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#panelGraficos">
+        <i class="bi bi-graph-up-arrow"></i> Ver Gráficos
+      </button>
+    </div>
+
+    <div class="row g-3 mb-4 text-dark text-center">
+      <div class="col-md-3">
+        <div class="card bg-info card-metric p-3 shadow">
+          <small class="fw-bold opacity-75 text-uppercase">Ventas Totales</small>
+          <h3 id="totalVentasGlobal" class="mb-0 fw-bold">$0.00</h3>
         </div>
-        <div class="card bg-warning p-2 px-4 shadow-sm">
-          <small class="fw-bold">Pedidos</small>
-          <h4 id="cantidadPedidos" class="mb-0 fw-bold">0</h4>
+      </div>
+      <div class="col-md-3">
+        <div class="card bg-warning card-metric p-3 shadow">
+          <small class="fw-bold opacity-75 text-uppercase">Cant. Pedidos</small>
+          <h3 id="cantidadPedidos" class="mb-0 fw-bold">0</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card bg-success text-white card-metric p-3 shadow">
+          <small class="fw-bold opacity-75 text-uppercase">Ticket Promedio</small>
+          <h3 id="ticketPromedio" class="mb-0 fw-bold">$0.00</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card bg-danger text-white card-metric p-3 shadow">
+          <small class="fw-bold opacity-75 text-uppercase">Stock Crítico</small>
+          <h3 id="stockCriticoCount" class="mb-0 fw-bold">0</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="collapse mb-4" id="panelGraficos">
+      <div class="row g-3">
+        <div class="col-md-8">
+          <div class="card bg-secondary p-3 border-0 shadow">
+            <h6 class="fw-bold"><i class="bi bi-pie-chart-fill me-2"></i>Ventas por Categoría</h6>
+            <div class="chart-container">
+              <canvas id="chartCategorias"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card bg-secondary p-3 border-0 shadow">
+            <h6 class="fw-bold"><i class="bi bi-bar-chart-fill me-2"></i>Estado de Pedidos</h6>
+            <div class="chart-container">
+              <canvas id="chartEstados"></canvas>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="row g-2 mb-4">
       <div class="col-md-6">
-        <div class="input-group">
+        <div class="input-group shadow-sm">
           <span class="input-group-text bg-primary text-white border-0"><i class="bi bi-calendar3"></i></span>
           <input type="text" id="filtroRangoFecha" class="form-control border-secondary" placeholder="Rango de fechas (Desde - Hasta)">
         </div>
@@ -67,28 +122,30 @@
         </button>
       </div>
       <div class="col-md-3">
-        <button class="btn btn-danger w-100 fw-bold" onclick="descargarReportePDF()">
+        <button class="btn btn-danger w-100 fw-bold shadow" onclick="descargarReportePDF()">
           <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
         </button>
       </div>
     </div>
 
     <div class="card bg-secondary text-white shadow p-3 border-0">
-      <table class="table table-dark table-hover mb-0 align-middle">
-        <thead>
-        <tr>
-          <th>ID</th><th>Fecha</th><th>Cliente</th><th>Total</th><th>Estado</th><th>Acciones</th>
-        </tr>
-        </thead>
-        <tbody id="tablaAdminPedidos"></tbody>
-      </table>
+      <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0 align-middle">
+          <thead>
+          <tr>
+            <th>ID</th><th>Fecha</th><th>Cliente</th><th>Total</th><th>Estado</th><th>Acciones</th>
+          </tr>
+          </thead>
+          <tbody id="tablaAdminPedidos"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <div id="seccion-inventario" class="seccion">
-    <div class="d-flex justify-content-between mb-3">
+    <div class="d-flex justify-content-between mb-3 align-items-center">
       <h2>Gestión de Inventario</h2>
-      <button class="btn btn-success fw-bold" data-bs-toggle="modal" data-bs-target="#modalProducto" onclick="prepararCrear()">
+      <button class="btn btn-success fw-bold shadow" data-bs-toggle="modal" data-bs-target="#modalProducto" onclick="prepararCrear()">
         <i class="bi bi-plus-circle"></i> Nuevo Producto
       </button>
     </div>
@@ -98,17 +155,19 @@
       <div class="col-md-2"><button class="btn btn-outline-light w-100" onclick="limpiarFiltros()">Limpiar</button></div>
     </div>
     <div class="card bg-secondary p-3 shadow border-0">
-      <table class="table table-dark table-hover mb-0 align-middle">
-        <thead><tr><th>Imagen</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
-        <tbody id="tablaAdminProductos"></tbody>
-      </table>
+      <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0 align-middle">
+          <thead><tr><th>Imagen</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
+          <tbody id="tablaAdminProductos"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <div id="seccion-categorias" class="seccion">
-    <div class="d-flex justify-content-between mb-4">
+    <div class="d-flex justify-content-between mb-4 align-items-center">
       <h2>Gestión de Categorías</h2>
-      <button class="btn btn-warning text-dark fw-bold" data-bs-toggle="modal" data-bs-target="#modalCategoria" onclick="prepararCrearCategoria()">
+      <button class="btn btn-warning text-dark fw-bold shadow" data-bs-toggle="modal" data-bs-target="#modalCategoria" onclick="prepararCrearCategoria()">
         <i class="bi bi-plus-circle"></i> Nueva Categoría
       </button>
     </div>
@@ -121,105 +180,73 @@
   </div>
 
   <div id="seccion-usuarios" class="seccion">
-    <div class="d-flex justify-content-between mb-4"><h2>Gestión de Usuarios</h2></div>
+    <div class="d-flex justify-content-between mb-4 align-items-center"><h2>Gestión de Usuarios</h2></div>
     <div class="row mb-4">
       <div class="col-md-12">
-        <div class="input-group">
+        <div class="input-group shadow-sm">
           <span class="input-group-text bg-primary text-white border-0"><i class="bi bi-search"></i></span>
           <input type="text" id="busquedaUsuario" class="form-control bg-dark text-white border-secondary" placeholder="Buscar por nombre o email..." onkeyup="filtrarUsuarios()">
         </div>
       </div>
     </div>
     <div class="card bg-secondary p-3 shadow border-0">
-      <table class="table table-dark table-hover mb-0 align-middle">
-        <thead>
-        <tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th></tr>
-        </thead>
-        <tbody id="tablaAdminUsuarios"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="modalHistorialUsuario" tabindex="-1">
-  <div class="modal-dialog modal-xl">
-    <div class="modal-content bg-dark text-white border-warning">
-      <div class="modal-header border-warning">
-        <h5 class="modal-title">Historial de Pedidos: <span id="nombreUsuarioHistorial" class="text-warning"></span></h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <div class="table-responsive">
-          <table class="table table-dark table-striped align-middle">
-            <thead>
-            <tr><th>ID Pedido</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Acción</th></tr>
-            </thead>
-            <tbody id="cuerpoHistorialUsuario"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="modalEditarUsuario" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content bg-dark text-white border-primary">
-      <div class="modal-header border-primary">
-        <h5 class="modal-title">Editar Usuario</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <form id="formEditarUsuario">
-          <input type="hidden" id="editUserId">
-          <div class="mb-3">
-            <label class="form-label">Nombre Completo</label>
-            <input type="text" id="editUserNombre" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input type="email" id="editUserEmail" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Teléfono</label>
-            <input type="text" id="editUserTelefono" class="form-control">
-          </div>
-          <div class="mb-3">
-            <label class="form-label text-primary fw-bold">Rol del Sistema</label>
-            <select id="editUserRol" class="form-select bg-dark text-white border-primary">
-              <option value="1">ADMIN</option>
-              <option value="2">USER</option>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Actualizar Datos</button>
-        </form>
+      <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0 align-middle">
+          <thead>
+          <tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="tablaAdminUsuarios"></tbody>
+        </table>
       </div>
     </div>
   </div>
 </div>
 
 <div class="modal fade" id="modalProducto" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content bg-dark text-white border-secondary">
-      <div class="modal-header border-secondary">
-        <h5 class="modal-title" id="tituloModal">Producto</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <form id="formProducto">
-          <input type="hidden" id="prodId">
-          <div class="mb-3"><label class="form-label">Nombre</label><input type="text" id="prodNombre" class="form-control" required></div>
-          <div class="mb-3"><label class="form-label">Descripción</label><textarea id="prodDescripcion" class="form-control"></textarea></div>
-          <div class="mb-3"><label class="form-label text-warning fw-bold">Categoría</label><select id="prodCategoria" class="form-select bg-dark text-white border-warning" required></select></div>
-          <div class="row">
-            <div class="col-md-6 mb-3"><label class="form-label">Precio</label><input type="number" step="0.01" id="prodPrecio" class="form-control" required></div>
-            <div class="col-md-6 mb-3"><label class="form-label">Stock</label><input type="number" id="prodStock" class="form-control" required></div>
-          </div>
-          <div class="mb-3"><label class="form-label">URL Imagen</label><input type="text" id="prodImagen" class="form-control"></div>
-          <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Guardar Cambios</button>
-        </form>
-      </div>
+  <div class="modal-dialog modal-lg"> <div class="modal-content bg-dark text-white border-secondary">
+    <div class="modal-header border-secondary">
+      <h5 class="modal-title" id="tituloModal">Producto</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
     </div>
+    <div class="modal-body">
+      <form id="formProducto">
+        <input type="hidden" id="prodId">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3"><label class="form-label">Nombre</label><input type="text" id="prodNombre" class="form-control" required></div>
+            <div class="mb-3"><label class="form-label">Descripción</label><textarea id="prodDescripcion" class="form-control" rows="4"></textarea></div>
+            <div class="mb-3"><label class="form-label text-warning fw-bold">Categoría</label><select id="prodCategoria" class="form-select bg-dark text-white border-warning" required></select></div>
+            <div class="row">
+              <div class="col-md-6 mb-3"><label class="form-label">Precio</label><input type="number" step="0.01" id="prodPrecio" class="form-control" required></div>
+              <div class="col-md-6 mb-3"><label class="form-label">Stock</label><input type="number" id="prodStock" class="form-control" required></div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label fw-bold text-primary">URL Imagen Principal (Portada)</label>
+              <input type="text" id="prodImagen" class="form-control border-primary" placeholder="URL de la foto que sale en el catálogo">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold text-info">Galería de Imágenes (Extra)</label>
+              <div id="listaGaleriaInputs" class="contenedor-galeria mb-2">
+              </div>
+              <button type="button" class="btn btn-outline-info btn-sm w-100" onclick="agregarInputGaleria()">
+                <i class="bi bi-plus-lg"></i> Añadir otra foto a la galería
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow">
+            <i class="bi bi-check-circle me-2"></i>Guardar Cambios del Producto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
   </div>
 </div>
 
@@ -264,6 +291,32 @@
           <tbody id="cuerpoDetallePedido"></tbody>
         </table>
         <h4 class="text-end mt-3 fw-bold">Total: <span id="detTotal" class="text-success"></span></h4>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalEditarUsuario" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content bg-dark text-white border-primary">
+      <div class="modal-header border-primary">
+        <h5 class="modal-title">Editar Usuario</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formEditarUsuario">
+          <input type="hidden" id="editUserId">
+          <div class="mb-3"><label class="form-label">Nombre Completo</label><input type="text" id="editUserNombre" class="form-control" required></div>
+          <div class="mb-3"><label class="form-label">Email</label><input type="email" id="editUserEmail" class="form-control" required></div>
+          <div class="mb-3">
+            <label class="form-label text-primary fw-bold">Rol del Sistema</label>
+            <select id="editUserRol" class="form-select bg-dark text-white border-primary">
+              <option value="1">ADMIN</option>
+              <option value="2">USER</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Actualizar Datos</button>
+        </form>
       </div>
     </div>
   </div>

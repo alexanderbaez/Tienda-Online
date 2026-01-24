@@ -1,7 +1,6 @@
 package ab.tienda_online.services.interfaces;
 
 import ab.tienda_online.model.Producto;
-
 import java.util.List;
 
 public interface ProductService {
@@ -14,4 +13,11 @@ public interface ProductService {
     List<Producto> buscarPorNombre(String nombre);
     List<Producto> listarPorCategoria(Long categoriaId);
     List<Producto> listarActivos();
+    void deleteHard(Long id);
+
+    List<Producto> getDestacados();
+    List<Producto> getActivos();
+    List<Producto> obtenerSimilares(Long id);
+
+    void actualizarGaleria(Long id, List<String> urls);
 }

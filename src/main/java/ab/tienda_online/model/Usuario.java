@@ -3,8 +3,8 @@ package ab.tienda_online.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
-import java.util.List; // Importante agregar este
-import com.fasterxml.jackson.annotation.JsonIgnore; // Para evitar bucles infinitos en el JSON
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "usuarios")
@@ -15,33 +15,44 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
     private String nombre;
+
+    @Column(length = 100)
+    private String apellido;
 
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(nullable = false)
+    @Column(length = 255)
+    private String direccion;
+
     private String password;
 
+    @Column(length = 20)
     private String telefono;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_rol")
-    private Rol rol;
-
-    // --- NUEVA RELACIÓN ---
-    // cascade = CascadeType.ALL: Si borras el usuario, borra sus pedidos.
-    // orphanRemoval = true: Si quitas un pedido de la lista, se borra de la DB.
-    // @JsonIgnore: Evita que al pedir un usuario se carguen todos sus pedidos (lo cual daría error de recursión)
-    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonIgnore
-    private List<Pedido> pedidos;
-
+    @Column(name = "fecha_creacion")
     private LocalDateTime fechaCreacion;
 
+    private Boolean enabled;
+
+    // NUEVO: Este token se enviará por correo
+    @Column(name = "token_verificacion")
+    private String tokenVerificacion;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "usuarios_roles",
+            joinColumns = @JoinColumn(name = "usuario_id"),
+            inverseJoinColumns = @JoinColumn(name = "rol_id")
+    )
+    private List<Rol> roles = new ArrayList<>();
+
     @PrePersist
-    protected void onCreate(){
-        fechaCreacion = LocalDateTime.now();
+    protected void onCreate() {
+        this.fechaCreacion = LocalDateTime.now();
+        // Al registrarse, la cuenta empieza deshabilitada (false)
+        // para obligar a verificar el correo.
+        if (this.enabled == null) this.enabled = false;
     }
 }

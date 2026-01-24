@@ -2,10 +2,9 @@ package ab.tienda_online.controller;
 
 import ab.tienda_online.model.Categoria;
 import ab.tienda_online.services.interfaces.CategoriaService;
+import ab.tienda_online.repository.CategoriaRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-
 import java.util.List;
 
 @RestController
@@ -14,9 +13,11 @@ import java.util.List;
 public class CategoriaController {
 
     private final CategoriaService categoriaService;
+    private final CategoriaRepository categoriaRepository;
 
-    public CategoriaController(CategoriaService categoriaService) {
+    public CategoriaController(CategoriaService categoriaService, CategoriaRepository categoriaRepository) {
         this.categoriaService = categoriaService;
+        this.categoriaRepository = categoriaRepository;
     }
 
     @GetMapping
@@ -24,22 +25,26 @@ public class CategoriaController {
         return categoriaService.findAll();
     }
 
+    @GetMapping("/activos")
+    public List<Categoria> getActivos() {
+        return categoriaRepository.findByActivoTrue();
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<Categoria> getById(@PathVariable Long id){
-      Categoria categoria = categoriaService.findById(id);
-        return categoria!=null
-                ?ResponseEntity.ok(categoria)
-                : ResponseEntity.notFound().build();
+        Categoria categoria = categoriaService.findById(id);
+        return categoria != null ? ResponseEntity.ok(categoria) : ResponseEntity.notFound().build();
+    }
+
+    @PostMapping
+    public Categoria create(@RequestBody Categoria categoria){
+        return categoriaService.save(categoria);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Categoria> update(@PathVariable Long id, @RequestBody Categoria categoria) {
         Categoria actualizado = categoriaService.update(id, categoria);
         return actualizado != null ? ResponseEntity.ok(actualizado) : ResponseEntity.notFound().build();
-    }
-    @PostMapping
-    public Categoria create(@RequestBody Categoria categoria){
-        return categoriaService.save(categoria);
     }
 
     @DeleteMapping("/{id}")
@@ -48,10 +53,7 @@ public class CategoriaController {
             categoriaService.delete(id);
             return ResponseEntity.ok().build();
         } catch (Exception e) {
-            // Si tiene productos asociados, fallará por integridad referencial
             return ResponseEntity.badRequest().build();
         }
     }
-
-
 }

@@ -1,12 +1,11 @@
 package ab.tienda_online.services.implementation;
 
 import ab.tienda_online.model.Categoria;
-import ab.tienda_online.model.Producto;
 import ab.tienda_online.repository.CategoriaRepository;
 import ab.tienda_online.services.interfaces.CategoriaService;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
+
 @Service
 public class CategoriaServiceImpl implements CategoriaService {
 
@@ -30,14 +29,24 @@ public class CategoriaServiceImpl implements CategoriaService {
     public Categoria save(Categoria categoria) {
         return categoriaRepository.save(categoria);
     }
+
     @Override
     public Categoria update(Long id, Categoria categoriaDetalles) {
-        Categoria categoria = categoriaRepository.findById(id).orElse(null);
-        if (categoria != null) {
+        return categoriaRepository.findById(id).map(categoria -> {
             categoria.setNombre(categoriaDetalles.getNombre());
+            categoria.setDescripcion(categoriaDetalles.getDescripcion());
+            categoria.setImagenUrl(categoriaDetalles.getImagenUrl());
+            categoria.setActivo(categoriaDetalles.getActivo());
+
+            // Actualizar slug si el nombre cambió
+            if (categoriaDetalles.getNombre() != null) {
+                categoria.setSlug(categoriaDetalles.getNombre().toLowerCase()
+                        .replace(" ", "-")
+                        .replaceAll("[^a-z0-9-]", ""));
+            }
+
             return categoriaRepository.save(categoria);
-        }
-        return null;
+        }).orElse(null);
     }
 
     @Override
