@@ -1,54 +1,27 @@
-🚀 TechStore - E-Commerce Enterprise Pro
-TechStore es una plataforma de comercio electrónico de alto rendimiento desarrollada con un ecosistema robusto basado en Java 21 y Spring Boot 3. El proyecto implementa estándares de seguridad bancaria, gestión de inventario inteligente y analítica de datos en tiempo real.
+# 🚀 TechStore - E-Commerce Enterprise Pro
 
-🛠️ Stack Tecnológico
-Backend (El Corazón)
-Lenguaje: Java 21 (LTS).
+TechStore es una plataforma de comercio electrónico de alto rendimiento desarrollada con **Java 21** y **Spring Boot 3**. Implementa seguridad avanzada, gestión de inventario inteligente y analítica de datos en tiempo real.
 
-Framework: Spring Boot 3.x.
+## 🛠️ Stack Tecnológico
 
-Seguridad: Spring Security 6 con Cifrado RSA y Tokens JWT (Stateless).
+* **Backend:** Java 21, Spring Boot 3.x, Spring Security 6, JPA / Hibernate.
+* **Seguridad:** Autenticación asimétrica **RSA** + **JWT** (JSON Web Tokens).
+* **Base de Datos:** MySQL / PostgreSQL.
+* **Frontend:** Arquitectura SPA con JavaScript Vanilla, Bootstrap 5 y CSS3.
+* **Herramientas:** Chart.js (Dashboard), Flatpickr (Filtros), SweetAlert2 (UX).
 
-Persistencia: Spring Data JPA con Hibernate.
+## 🔑 Características Principales
 
-Base de Datos: MySQL / PostgreSQL.
+* 🛡️ **Seguridad Bancaria:** Cifrado de tokens mediante llaves pública/privada (RSA) y roles de usuario (RBAC).
+* 📦 **Gestión de Inventario:** CRUD completo de productos con galerías de imágenes dinámicas y control de stock crítico.
+* 📊 **Admin Dashboard:** Visualización de métricas (Ventas totales, Ticket promedio) y gráficos estadísticos.
+* 📝 **Reporting:** Generación y descarga de reportes de pedidos en formato **PDF**.
+* ✉️ **Email Service:** Flujo automatizado de activación de cuentas y recuperación de contraseñas.
 
-Servicios: Java Mail Sender para activación de cuentas y recuperación de contraseñas.
-
-Frontend (La Experiencia)
-Arquitectura: Single Page Application (SPA) dinámica con JavaScript Vanilla.
-
-Diseño: Bootstrap 5 con personalización CSS3 avanzada.
-
-Componentes: Chart.js (Analítica), Flatpickr (Filtros), SweetAlert2 (UX).
-
-🔑 Características Principales
-🛡️ Seguridad y Autenticación
-Autenticación Asimétrica: Implementación de firmas digitales RSA para la validación de tokens JWT.
-
-RBAC (Role-Based Access Control): Diferenciación estricta entre ROLE_USER y ROLE_ADMIN.
-
-Flujo de Registro Seguro: Activación de cuenta vía email y hashing de contraseñas con BCrypt.
-
-📦 Gestión de Negocio
-Panel Administrativo (ERP): Dashboard con visualización de ventas, ticket promedio y gestión de stock crítico.
-
-Inventario Avanzado: CRUD de productos con soporte para galerías de imágenes dinámicas y estados de visibilidad.
-
-Sistema de Pedidos: Flujo completo desde el carrito de compras hasta la generación de reportes en PDF.
-
-📊 Analítica e Informes
-Gráficos Dinámicos: Visualización de tendencias de ventas y distribución de categorías.
-
-Reporting: Generación asíncrona de documentos PDF para auditoría de ventas.
-
-🏗️ Arquitectura del Sistema
-El proyecto sigue un patrón de diseño Multicapa, garantizando escalabilidad y fácil mantenimiento:
-
-Capa de Controladores (REST API): Endpoints optimizados y documentados.
-
-Capa de Servicio: Lógica de negocio desacoplada y transaccional.
-
-Capa de Acceso a Datos (DAO): Repositorios eficientes mediante JpaRepository.
-
-Capa de Seguridad: Filtros personalizados para la interceptación y validación de cabeceras Bearer.
+## 🏗️ Arquitectura
+El sistema utiliza una arquitectura **multicapa** desacoplada:
+1. **API REST:** Endpoints optimizados para comunicación asíncrona.
+2. **Service Layer:** Lógica de negocio transaccional.
+3. **Security Layer:** Filtros personalizados para validación Stateless de JWT.
+---
+Desarrollado por **Alexander Baez** - *Fullstack Developer*
